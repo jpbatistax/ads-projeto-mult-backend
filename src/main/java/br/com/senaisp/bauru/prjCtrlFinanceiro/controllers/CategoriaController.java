@@ -3,7 +3,8 @@ package br.com.senaisp.bauru.prjCtrlFinanceiro.controllers;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,54 +19,54 @@ import br.com.senaisp.bauru.prjCtrlFinanceiro.services.CategoriaService;
 
 @RestController
 @RequestMapping("/categorias")
-@CrossOrigin(origins = "*")
 public class CategoriaController {
 
-    private final CategoriaService service;
+	private final CategoriaService service;
 
-    public CategoriaController(CategoriaService service) {
-        this.service = service;
-    }
+	public CategoriaController(CategoriaService service) {
+		this.service = service;
+	}
 
-    @GetMapping
-    public List<Categoria> listar() {
-        return service.listar();
-    }
+	@GetMapping
+	public List<Categoria> listar() {
+		return service.listar();
+	}
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Categoria> buscarPorId(@PathVariable Long id) {
-        Categoria categoria = service.buscarPorId(id);
-        if (categoria == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(categoria);
-    }
+	@GetMapping("/{id}")
+	public ResponseEntity<Categoria> buscarPorId(@PathVariable Long id) {
+		Categoria categoria = service.buscarPorId(id);
+		if (categoria == null) {
+			return ResponseEntity.notFound().build();
+		}
+		return ResponseEntity.ok(categoria);
+	}
 
-    @PostMapping
-    public ResponseEntity<Categoria> cadastrar(@RequestBody Categoria categoria) {
-        Categoria novaCategoria = service.salvar(categoria);
-        return ResponseEntity.status(201).body(novaCategoria);
-    }
+	@PreAuthorize("hasRole('ADMIN')")
+	@PostMapping
+	public ResponseEntity<Categoria> cadastrar(@RequestBody Categoria categoria) {
+		Categoria novaCategoria = service.salvar(categoria);
+		return ResponseEntity.status(201).body(novaCategoria);
+	}
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Categoria> atualizar( @PathVariable Long id, 
-                                                @RequestBody Categoria categoria) {
+	@PreAuthorize("hasRole('ADMIN')")
+	@PutMapping("/{id}")
+	public ResponseEntity<Categoria> atualizar(@PathVariable Long id, @RequestBody Categoria categoria) {
 
-        Categoria categoriaAtualizada =service.atualizar(id,categoria);
-        if (categoriaAtualizada == null) {
-            return ResponseEntity.notFound().build();
-        }
+		Categoria categoriaAtualizada = service.atualizar(id, categoria);
+		if (categoriaAtualizada == null) {
+			return ResponseEntity.notFound().build();
+		}
 
-        return ResponseEntity.ok(categoriaAtualizada);
-    }
+		return ResponseEntity.ok(categoriaAtualizada);
+	}
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable Long id) {
-        boolean excluida = service.excluir(id);
-        if (!excluida) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.noContent().build();
-    }
+	@PreAuthorize("hasRole('ADMIN')")
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> excluir(@PathVariable Long id) {
+		boolean excluida = service.excluir(id);
+		if (!excluida) {
+			return ResponseEntity.notFound().build();
+		}
+		return ResponseEntity.noContent().build();
+	}
 }
-

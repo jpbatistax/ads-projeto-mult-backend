@@ -12,14 +12,10 @@ import br.com.senaisp.bauru.prjCtrlFinanceiro.services.AutenticacaoService;
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
-	private final AutenticacaoService service;
-
-	public AuthController(AutenticacaoService service) {
-		this.service = service;
-	}
-
-	@PostMapping("/login")
-	public LoginResponse login(@RequestBody LoginRequest req) {
-		return service.login(req);
-	}
+  private final AutenticacaoService service;
+  public AuthController(AutenticacaoService service) { this.service = service; }
+  @PostMapping("/login")
+  public LoginResponse login(@RequestBody LoginRequest req) {
+    return service.login(req);
+  }
 }
